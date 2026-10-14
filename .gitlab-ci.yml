@@ -1,0 +1,24 @@
+# Runs the same `make check` you run locally, on merge requests and on dev.
+# This repository's runner is a shell executor tagged `shell`, so the tools
+# (make, git, yamllint, shellcheck) must be installed on it. For a Docker
+# runner, drop `tags`, add an `image` with those tools and install them in
+# `before_script`.
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "dev"
+
+check:
+  tags: [shell]
+  before_script:
+    - |
+      missing=0
+      for tool in make git yamllint shellcheck; do
+        if ! command -v "$tool" >/dev/null 2>&1; then
+          echo "missing tool on runner: $tool" >&2
+          missing=1
+        fi
+      done
+      exit "$missing"
+  script:
+    - make check
