@@ -1,0 +1,11 @@
+# A source ConfigMap replicated into every namespace labeled team=web.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shared-config
+  namespace: default
+  annotations:
+    replikate.ubixsys.com/sync: "team=web"
+data:
+  LOG_LEVEL: "info"
+  FEATURE_FLAGS: "beta"

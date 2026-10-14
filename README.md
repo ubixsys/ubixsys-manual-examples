@@ -17,6 +17,44 @@ The examples are illustrative. Read them, then adapt them to your project.
 | [`briefs/bugfix-brief.md`](briefs/bugfix-brief.md) | An agent brief that says what "done" means and to plan first | Briefs and decisions |
 | [`scripts/check-brief.sh`](scripts/check-brief.sh) | Lint that a brief has the required sections | Briefs and decisions |
 
+## Tool examples
+
+Runnable examples for individual uBixSys tools live under
+`examples/<tool>/<example>/`. Each one is pinned to a released version of the
+tool and uses only features from that release.
+
+| Example | What it shows | Needs a running service | Manual section (placeholder) |
+| --- | --- | --- | --- |
+| [`examples/ubixvault/quickstart-kv`](examples/ubixvault/quickstart-kv) | Init, unseal, KV v2 write and read (v1.5.0) | uBixVault server | uBixVault: Quickstart |
+| [`examples/ubixvault/scoped-token`](examples/ubixvault/scoped-token) | Read-only policy and token: 200 on read, 403 on write | uBixVault server | uBixVault: Policies and tokens |
+| [`examples/ubixvault/token-max-ttl`](examples/ubixvault/token-max-ttl) | Per-role `token_max_ttl` (1.5.0) | uBixVault server | uBixVault: Authentication |
+| [`examples/replikate/label-selector-sync`](examples/replikate/label-selector-sync) | Sync a ConfigMap by namespace label (v1.4.0) | Kubernetes cluster with Replikate | Replikate: Getting started |
+| [`examples/replikate/sync-all-namespaces`](examples/replikate/sync-all-namespaces) | Sync a Secret into every namespace | Kubernetes cluster with Replikate | Replikate: Getting started |
+| [`examples/replikate/multi-namespace-spokes`](examples/replikate/multi-namespace-spokes) | Several namespaces per spoke cluster (1.4.0) | Hub and spoke clusters | Replikate: Cross-cluster replication |
+
+CI lints the scripts and YAML of these examples; it does not run them, because
+they need a service.
+
+### Prerequisites
+
+`sh`, `curl` and `jq` for the uBixVault scripts; `kubectl` for the Replikate
+manifests. Each example's README lists what it needs.
+
+### Running an example
+
+Open the example's directory, read its README, and run the command it shows. The
+README also shows the expected output.
+
+### Adding an example
+
+1. Create `examples/<tool>/<example>/`.
+2. Add the script or config (`run.sh`, `*.yaml`). Scripts must pass `shellcheck`
+   and YAML must pass `yamllint`; `make check` runs both.
+3. Add a `README.md` there with the manual section, the tool version it is based
+   on, whether it needs a running service, the command, and the expected output.
+   Say honestly if the output was not taken from a real run.
+4. Add a row to the table above.
+
 ## Running the checks
 
 You need `make`, `git`, [`yamllint`](https://yamllint.readthedocs.io/) and
