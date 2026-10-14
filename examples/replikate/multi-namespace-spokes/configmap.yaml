@@ -1,0 +1,13 @@
+# Cross-cluster: copy to several namespaces on one spoke (Replikate 1.4.0).
+# Needs the controller run with --enable-cross-cluster (chart value
+# crossCluster.enabled=true) and spoke-a, spoke-b registered as credential Secrets.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shared-config
+  namespace: default
+  annotations:
+    replikate.ubixsys.com/sync: "team=web"
+    replikate.ubixsys.com/target-clusters: "spoke-a,spoke-b:shared,spoke-b:web"
+data:
+  LOG_LEVEL: "info"
