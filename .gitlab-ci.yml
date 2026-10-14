@@ -11,6 +11,14 @@ workflow:
 check:
   tags: [shell]
   before_script:
-    - command -v yamllint shellcheck make git
+    - |
+      missing=0
+      for tool in make git yamllint shellcheck; do
+        if ! command -v "$tool" >/dev/null 2>&1; then
+          echo "missing tool on runner: $tool" >&2
+          missing=1
+        fi
+      done
+      exit "$missing"
   script:
     - make check
