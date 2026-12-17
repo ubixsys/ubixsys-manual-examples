@@ -28,6 +28,9 @@ tool and uses only features from that release.
 | [`examples/ubixvault/quickstart-kv`](examples/ubixvault/quickstart-kv) | Init, unseal, KV v2 write and read (v1.5.0) | uBixVault server | uBixVault: Quickstart |
 | [`examples/ubixvault/scoped-token`](examples/ubixvault/scoped-token) | Read-only policy and token: 200 on read, 403 on write | uBixVault server | uBixVault: Policies and tokens |
 | [`examples/ubixvault/token-max-ttl`](examples/ubixvault/token-max-ttl) | Per-role `token_max_ttl` (1.5.0) | uBixVault server | uBixVault: Authentication |
+| [`examples/ubixvault/read-from-app`](examples/ubixvault/read-from-app) | Read a secret from PHP, Python and Go (HashiCorp's client) (v1.9.0) | uBixVault server | Guides: Hand a job one secret |
+| [`examples/ubixcore/first-endpoint`](examples/ubixcore/first-endpoint) | A route, controller and test that pass `code:review` (v0.47.0) | none | uBixCore: Your first endpoint |
+| [`examples/ubixcore/password-pepper`](examples/ubixcore/password-pepper) | Argon2id with a pepper from uBixVault (v0.47.0, uBixVault v1.9.0) | uBixVault server | Guides: Store passwords in a uBixCore app |
 | [`examples/replikate/label-selector-sync`](examples/replikate/label-selector-sync) | Sync a ConfigMap by namespace label (v1.4.0) | Kubernetes cluster with Replikate | Replikate: Getting started |
 | [`examples/replikate/sync-all-namespaces`](examples/replikate/sync-all-namespaces) | Sync a Secret into every namespace | Kubernetes cluster with Replikate | Replikate: Getting started |
 | [`examples/replikate/multi-namespace-spokes`](examples/replikate/multi-namespace-spokes) | Several namespaces per spoke cluster (1.4.0) | Hub and spoke clusters | Replikate: Cross-cluster replication |
