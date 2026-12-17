@@ -1,8 +1,8 @@
 # Runs the same `make check` you run locally, on merge requests and on dev.
-# This repository's runner is a shell executor tagged `shell`, so the tools
-# (make, git, yamllint, shellcheck) must be installed on it. For a Docker
-# runner, drop `tags`, add an `image` with those tools and install them in
-# `before_script`.
+# The shell runner no longer has yamllint and shellcheck installed (December 2026),
+# so the check runs in a throwaway Alpine container that installs its own tools,
+# the way ubixsys-web runs its checks. Locally you still need make, git, yamllint
+# and shellcheck.
 workflow:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
@@ -10,15 +10,11 @@ workflow:
 
 check:
   tags: [shell]
-  before_script:
-    - |
-      missing=0
-      for tool in make git yamllint shellcheck; do
-        if ! command -v "$tool" >/dev/null 2>&1; then
-          echo "missing tool on runner: $tool" >&2
-          missing=1
-        fi
-      done
-      exit "$missing"
   script:
-    - make check
+    - >-
+      docker run --rm -v "$PWD":/w -w /w alpine:3.21 sh -euc
+      'apk add --no-cache make git yamllint shellcheck >/dev/null &&
+      git config --global --add safe.directory "*" &&
+      git config --global user.email ci@example.invalid &&
+      git config --global user.name CI &&
+      make check'
