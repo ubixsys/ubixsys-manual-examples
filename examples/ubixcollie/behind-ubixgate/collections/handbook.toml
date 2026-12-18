@@ -1,0 +1,18 @@
+# uBixCollie v0.1.0-beta.4: a handbook collection with access keys.
+# Paths are relative to this file.
+name = "handbook"
+
+[[document]]
+id = "leave"
+title = "Leave policy"
+path = "../docs/leave.md"
+
+[[document]]
+id = "pay"
+title = "Pay schedule"
+path = "../docs/pay.md"
+access = ["hr", "payroll"]
+
+[[folder]]
+path = "../docs/support"
+access = ["support"]

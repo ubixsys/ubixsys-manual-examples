@@ -31,17 +31,20 @@ tool and uses only features from that release.
 | [`examples/ubixvault/read-from-app`](examples/ubixvault/read-from-app) | Read a secret from PHP, Python and Go (HashiCorp's client) (v1.9.0) | uBixVault server | Guides: Hand a job one secret |
 | [`examples/ubixcore/first-endpoint`](examples/ubixcore/first-endpoint) | A route, controller and test that pass `code:review` (v0.47.0) | none | uBixCore: Your first endpoint |
 | [`examples/ubixcore/password-pepper`](examples/ubixcore/password-pepper) | Argon2id with a pepper from uBixVault (v0.47.0, uBixVault v1.9.0) | uBixVault server | Guides: Store passwords in a uBixCore app |
+| [`examples/ubixgate/shadow-rule`](examples/ubixgate/shadow-rule) | A deny rule in shadow: reported, not enforced (v0.2.0-beta.1) | none | uBixGate: Policy |
+| [`examples/ubixgate/per-user-stdio`](examples/ubixgate/per-user-stdio) | A stdio server run once per caller with their own token (v0.2.0-beta.1) | none to check; Vault to serve | uBixGate: Credentials |
+| [`examples/ubixcollie/behind-ubixgate`](examples/ubixcollie/behind-ubixgate) | Access keys in a collection, sent per caller by the gateway (uBixCollie v0.1.0-beta.4, uBixGate v0.2.0-beta.1) | none to check; PostgreSQL, Vault and an IdP to serve | uBixCollie: Access keys |
 | [`examples/replikate/label-selector-sync`](examples/replikate/label-selector-sync) | Sync a ConfigMap by namespace label (v1.4.0) | Kubernetes cluster with Replikate | Replikate: Getting started |
 | [`examples/replikate/sync-all-namespaces`](examples/replikate/sync-all-namespaces) | Sync a Secret into every namespace | Kubernetes cluster with Replikate | Replikate: Getting started |
 | [`examples/replikate/multi-namespace-spokes`](examples/replikate/multi-namespace-spokes) | Several namespaces per spoke cluster (1.4.0) | Hub and spoke clusters | Replikate: Cross-cluster replication |
 
 CI lints the scripts and YAML of these examples; it does not run them, because
-they need a service.
+most need a service and the rest need the tool's binary.
 
 ### Prerequisites
 
 `sh`, `curl` and `jq` for the uBixVault scripts; `kubectl` for the Replikate
-manifests. Each example's README lists what it needs.
+manifests; the `ubixgate` and `ubixcollie` commands for theirs. Each example's README lists what it needs.
 
 ### Running an example
 
