@@ -1,8 +1,8 @@
 # uBixGate with FreeIPA users, through Keycloak
 
 Manual section: uBixGate, Identity (placeholder, confirm the title).
-Requires uBixGate v0.2.0-beta.1 or later. The commented `reports` upstream needs token
-exchange, which comes after v0.2.0-beta.1.
+Requires uBixGate v0.3.0-beta.1 or later: the `reports` upstream uses token exchange,
+which v0.3.0-beta.1 added.
 
 **Needs a running service:** none for this script, which checks the gateway config and
 its rules offline. The setup it describes needs FreeIPA, Keycloak and Vault.
@@ -52,9 +52,20 @@ These steps are the shape of the setup; they were not run for this example. Name
 `preferred_username` (the FreeIPA `uid`) and the groups from `groups`. Only groups named
 `mcp-*` appear in the rules, so a FreeIPA group such as `admins` grants nothing by itself.
 
+Two upstreams show the two ways to give a tool a per-user credential:
+
+| Upstream | Where each user's token comes from |
+|---|---|
+| `tickets` | A secret an administrator stores in Vault for each person, at a `{user}` path |
+| `reports` | Token exchange (RFC 8693): on each call the gateway trades the caller's Keycloak token, as client `ubixgate`, for one Keycloak issues for `reports` in the same person's name. Nothing is stored per user. The caller's own token goes to Keycloak, never to the tool |
+
+`catalog_path` on `reports` is a service secret used only to list the tool's tools. The
+offline checks below do not reach Keycloak, so they show the rules, not an exchange; token
+exchange in uBixGate is so far tested against a fake provider, not a real Keycloak.
+
 ## Expected output
 
-Taken from a real run of v0.2.0-beta.1. The script exits 1 because its last check is
+Taken from a real run of v0.3.0-beta.1. The script exits 1 because its last check is
 a denial, which is what `policy explain` reports with exit code 1.
 
 ```text
@@ -63,6 +74,11 @@ ubixgate.yaml: ok
 == jdoe, in the FreeIPA group mcp-support, may use the ticket tools
 decision: allow
 rule:     support-tickets
+listed:   true
+Offline: a tool on a configured upstream is assumed to exist; the per-user limit, credentials and the upstream are not checked.
+== asmith, in mcp-reports, may use the reports tools, whose token comes by exchange
+decision: allow
+rule:     analysts-reports
 listed:   true
 Offline: a tool on a configured upstream is assumed to exist; the per-user limit, credentials and the upstream are not checked.
 == an administrator without an mcp- group is refused

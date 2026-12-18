@@ -24,20 +24,20 @@ upstreams:
       field: token
       format: "Bearer {value}"
   # A tool that trusts tokens from the same Keycloak realm: no secret per user, the
-  # gateway exchanges the caller's token for one issued for this tool. Token exchange
-  # is newer than v0.2.0-beta.1: uncomment this with the first release that has it.
-  # - name: reports
-  #   transport: http
-  #   url: https://reports.example.com/mcp
-  #   credential:
-  #     catalog_path: secret/data/mcp/reports/catalog
-  #     field: token
-  #     format: "Bearer {value}"
-  #     exchange:
-  #       token_url: https://sso.example.com/realms/work/protocol/openid-connect/token
-  #       audience: reports
-  #       client_id: ubixgate
-  #       client_secret: {path: secret/data/ubixgate/keycloak, field: secret}
+  # gateway exchanges the caller's token for one issued for this tool (token exchange,
+  # since v0.3.0-beta.1). catalog_path is the service secret used only to list tools.
+  - name: reports
+    transport: http
+    url: https://reports.example.com/mcp
+    credential:
+      catalog_path: secret/data/mcp/reports/catalog
+      field: token
+      format: "Bearer {value}"
+      exchange:
+        token_url: https://sso.example.com/realms/work/protocol/openid-connect/token
+        audience: reports
+        client_id: ubixgate
+        client_secret: {path: secret/data/ubixgate/keycloak, field: secret}
 
 audit: {sink: file, path: audit.jsonl}
 
@@ -49,4 +49,9 @@ policy:
       effect: allow
       when: {groups: [mcp-support]}
       server: tickets
+      tools: ["*"]
+    - name: analysts-reports
+      effect: allow
+      when: {groups: [mcp-reports]}
+      server: reports
       tools: ["*"]
