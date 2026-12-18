@@ -1,0 +1,52 @@
+# uBixGate behind Keycloak, with users and groups from FreeIPA.
+# Every value here is an example value. `ubixgate check` and `policy explain` read it offline.
+public_url: https://mcp.example.com/mcp
+
+identity:
+  mode: jwt
+  issuer: https://sso.example.com/realms/work
+  jwks_url: https://sso.example.com/realms/work/protocol/openid-connect/certs
+  # Keycloak's user name is the FreeIPA uid; groups come from a group mapper.
+  claims: {user: preferred_username, groups: groups, client: azp}
+
+vault:
+  address: https://vault.example.com
+  auth: {method: kubernetes, role: ubixgate}
+
+upstreams:
+  # A tool that takes per-user secrets an administrator stores in Vault.
+  - name: tickets
+    transport: http
+    url: http://tickets:9000/mcp
+    credential:
+      path: "secret/data/mcp/tickets/{user}"
+      catalog_path: secret/data/mcp/tickets/catalog
+      field: token
+      format: "Bearer {value}"
+  # A tool that trusts tokens from the same Keycloak realm: no secret per user, the
+  # gateway exchanges the caller's token for one issued for this tool. Token exchange
+  # is newer than v0.2.0-beta.1: uncomment this with the first release that has it.
+  # - name: reports
+  #   transport: http
+  #   url: https://reports.example.com/mcp
+  #   credential:
+  #     catalog_path: secret/data/mcp/reports/catalog
+  #     field: token
+  #     format: "Bearer {value}"
+  #     exchange:
+  #       token_url: https://sso.example.com/realms/work/protocol/openid-connect/token
+  #       audience: reports
+  #       client_id: ubixgate
+  #       client_secret: {path: secret/data/ubixgate/keycloak, field: secret}
+
+audit: {sink: file, path: audit.jsonl}
+
+policy:
+  rules:
+    # FreeIPA groups with the mcp- prefix are the only ones that grant tools, so an
+    # ordinary group such as admins never does by accident.
+    - name: support-tickets
+      effect: allow
+      when: {groups: [mcp-support]}
+      server: tickets
+      tools: ["*"]
