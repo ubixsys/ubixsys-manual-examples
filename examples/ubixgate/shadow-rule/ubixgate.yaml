@@ -1,0 +1,41 @@
+# uBixGate v0.2.0-beta.1: try a deny rule on real traffic before enforcing it.
+# Every value here is an example value. `ubixgate check` and `ubixgate policy explain`
+# read this file offline: nothing connects to the identity provider, Vault or the upstream.
+public_url: https://mcp.example.com/mcp
+
+identity:
+  mode: jwt
+  issuer: https://idp.example.com
+  jwks_url: https://idp.example.com/jwks
+
+vault:
+  address: https://vault.example.com
+  auth: {method: kubernetes, role: ubixgate}
+
+upstreams:
+  - name: tickets
+    transport: http
+    url: http://tickets:9000/mcp
+    credential:
+      path: secret/data/mcp/tickets
+      field: token
+      format: "Bearer {value}"
+
+audit: {sink: file, path: audit.jsonl}
+
+policy:
+  rules:
+    # The rule being tried. It decides nothing: a call it matches goes on to the rules
+    # below, and the audit record names it in shadow_rule. Delete `shadow: true` to enforce.
+    - name: no-deletes-yet
+      effect: deny
+      shadow: true
+      server: "*"
+      tools: ["*_delete"]
+
+    # Developers may use every ticket tool.
+    - name: devs-tickets
+      effect: allow
+      when: {groups: [developers]}
+      server: tickets
+      tools: ["*"]

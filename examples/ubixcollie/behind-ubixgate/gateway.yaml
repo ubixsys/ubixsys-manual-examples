@@ -1,0 +1,38 @@
+# uBixGate v0.2.0-beta.1 in front of a uBixCollie HTTP server.
+# Every value here is an example value. `ubixgate check` and `ubixgate policy explain`
+# read this file offline.
+public_url: https://mcp.example.com/mcp
+
+identity:
+  mode: jwt
+  issuer: https://idp.example.com
+  jwks_url: https://idp.example.com/jwks
+
+vault:
+  address: https://vault.example.com
+  auth: {method: kubernetes, role: ubixgate}
+
+upstreams:
+  # The credential is the same secret uBixCollie gets as UBIXCOLLIE_GATEWAY_TOKEN, so it
+  # can tell the gateway from anyone else. forward_groups sends the caller's groups that
+  # are also access keys; every other group stays in the gateway.
+  - name: handbook
+    transport: http
+    url: http://collie:8000/mcp
+    credential:
+      path: secret/data/mcp/collie
+      field: token
+      header: Authorization
+      format: "Bearer {value}"
+    forward_groups: {header: X-Ubixcollie-Access, only: [hr, payroll, support]}
+
+audit: {sink: file, path: audit.jsonl}
+
+policy:
+  rules:
+    - name: staff-handbook
+      effect: allow
+      when: {groups: [staff]}
+      server: handbook
+      tools: ["*"]
+      audit_args: [query]
